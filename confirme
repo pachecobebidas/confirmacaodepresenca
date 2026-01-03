@@ -1,0 +1,46 @@
+-- Tabela para registrar acessos ao link
+CREATE TABLE public.link_accesses (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  accessed_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(),
+  converted_to_confirmation BOOLEAN NOT NULL DEFAULT false
+);
+
+-- Tabela para registrar confirmações de presença
+CREATE TABLE public.confirmations (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  access_id UUID REFERENCES public.link_accesses(id),
+  employee_name TEXT NOT NULL,
+  has_companion BOOLEAN NOT NULL DEFAULT false,
+  companion_name TEXT,
+  confirmed_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now()
+);
+
+-- Habilitar RLS nas tabelas
+ALTER TABLE public.link_accesses ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.confirmations ENABLE ROW LEVEL SECURITY;
+
+-- Políticas públicas para permitir inserção (formulário público)
+CREATE POLICY "Anyone can insert link access" 
+ON public.link_accesses 
+FOR INSERT 
+WITH CHECK (true);
+
+CREATE POLICY "Anyone can update link access" 
+ON public.link_accesses 
+FOR UPDATE 
+USING (true);
+
+CREATE POLICY "Anyone can view link accesses" 
+ON public.link_accesses 
+FOR SELECT 
+USING (true);
+
+CREATE POLICY "Anyone can insert confirmation" 
+ON public.confirmations 
+FOR INSERT 
+WITH CHECK (true);
+
+CREATE POLICY "Anyone can view confirmations" 
+ON public.confirmations 
+FOR SELECT 
+USING (true);
